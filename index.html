@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ultimate Football 4</title>
+<style>
+:root{--bg:#071522;--panel:#102638;--line:#29475a;--gold:#ffd166;--mint:#55e6a5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#163b50,#06121e 70%);color:#f4f8fb;font-family:system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}
+button{border:1px solid #426176;background:linear-gradient(180deg,#1d4055,#10293a);color:white;border-radius:12px;padding:11px 15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #07131c;transition:.15s}
+button:hover{filter:brightness(1.18);transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:none}
+.primary{background:linear-gradient(180deg,#f8bd4d,#d87c22);color:#1b1b1b;border-color:#ffe09a}
+.wrap{max-width:1120px;margin:auto;padding:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:clamp(22px,4vw,38px);line-height:1}
+.brand span{color:var(--gold)}
+.tag{color:#9db8c8;font-size:12px;letter-spacing:2px}
+.screen{background:linear-gradient(145deg,rgba(19,48,67,.96),rgba(8,25,39,.97));border:1px solid #315267;border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 20px 60px #0008}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.02;margin:8px 0 12px}
+.hero p{color:#bad0dc;line-height:1.55}
+.stadium-art{height:245px;border-radius:18px;overflow:hidden;border:1px solid #477064;background:repeating-linear-gradient(0deg,#174b3c 0 28px,#1b5945 28px 56px);position:relative;box-shadow:inset 0 0 40px #0008}
+.stadium-art:before{content:"";position:absolute;inset:14px;border:2px solid #d7f4dd99;border-radius:5px}
+.stadium-art:after{content:"";position:absolute;left:50%;top:14px;bottom:14px;border-left:2px solid #d7f4dd99}
+.circle{position:absolute;width:88px;height:88px;border:2px solid #d7f4dd99;border-radius:50%;left:calc(50% - 44px);top:calc(50% - 44px)}
+.stands{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,#b8d7e522 8px 10px);opacity:.6}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.section-title{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:2px;margin:18px 0 8px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;color:#b8cfda;font-size:13px}
+.field select{background:#081d2b;color:#fff;border:1px solid #3c5c70;border-radius:10px;padding:10px}
+.teamlist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.team{display:flex;gap:10px;align-items:center;text-align:left;padding:10px}
+.crest{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#ffffff18;font-size:22px;flex:none}
+.team small{display:block;color:#a9c1ce;font-weight:500}
+.hidden{display:none!important}
+#gameArea{margin-top:14px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#091d2b;border:1px solid #29485b;border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.score{font-size:20px;font-weight:1000}
+.muted{color:#9eb8c6;font-size:12px}
+.canvasbox{position:relative;border-radius:16px;overflow:hidden;border:2px solid #547c6c;background:#14513d;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.gamehint{color:#a9c3d0;font-size:12px;margin:8px 2px}
+.gamebuttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.touchpad{display:none;justify-content:space-between;align-items:end;gap:12px;margin-top:10px;touch-action:none}
+.stick{width:112px;height:112px;border-radius:50%;background:#ffffff15;border:2px solid #a7c6d477;position:relative}
+.nub{width:42px;height:42px;position:absolute;left:33px;top:33px;border-radius:50%;background:#d8f0ff99;border:2px solid white}
+.actions{display:grid;grid-template-columns:repeat(2,65px);gap:8px}
+.actions button{padding:12px 4px;border-radius:50%;height:60px;font-size:11px;background:#173e53eF}
+.result{font-size:22px;font-weight:900;color:var(--gold)}
+.footer{color:#7895a5;font-size:11px;text-align:center;margin:14px}
+@media(max-width:700px){
+.hero{grid-template-columns:1fr}
+.stadium-art{height:155px}
+.menu-grid{grid-template-columns:repeat(2,1fr)}
+.formgrid{grid-template-columns:1fr}
+.wrap{padding:10px}
+.screen{border-radius:15px}
+.touchpad{display:flex}
+.top{align-items:flex-start}
+.brand{font-size:25px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div>
+<div class="brand">ULTIMATE <span>FOOTBALL 4</span></div>
+<div class="tag">FUTEBOL • COMPETIÇÃO • EVOLUÇÃO</div>
+</div>
+<div class="tag">EDIÇÃO LEVE 2.0 • 30 FPS</div>
+</header>
+
+<main id="home" class="screen">
+<div class="hero">
+<div>
+<div class="section-title">A TEMPORADA COMEÇA AGORA</div>
+<h1>Entre em campo.<br><span style="color:var(--gold)">Faça história.</span></h1>
+<p>Escolha seu clube, enfrente a inteligência artificial e marque gols para avançar. Um protótipo leve, feito para navegador, computador, celular e tablet.</p>
+<button class="primary" onclick="showSetup()">JOGAR AGORA</button>
+</div>
+<div class="stadium-art"><div class="stands"></div><div class="circle"></div></div>
+</div>
+
+<div class="section-title">MODOS DE JOGO</div>
+<div class="menu-grid">
+<button class="primary" onclick="showSetup('Partida rápida')">⚽ PARTIDA RÁPIDA</button>
+<button onclick="showSetup('Torneio')">🏆 TORNEIO</button>
+<button onclick="showSetup('Copa')">🥇 COPA</button>
+<button onclick="showSetup('Pênaltis')">🥅 PÊNALTIS</button>
+<button onclick="showSetup('Carreira')">👤 CARREIRA</button>
+<button onclick="showSetup('2 jogadores')">🎮 2 JOGADORES</button>
+<button onclick="showTeams()">🛡️ TIMES</button>
+<button onclick="showStadiums()">🏟️ ESTÁDIOS</button>
+<button onclick="showSettings()">⚙️ CONFIGURAÇÕES</button>
+</div>
+</main>
+
+<section id="setup" class="screen hidden">
+<button onclick="home()">← MENU</button>
+<div class="section-title">CONFIGURAR PARTIDA</div>
+<h2 id="modeTitle">Partida rápida</h2>
+<div class="formgrid">
+<label class="field">Seu time<select id="teamA"></select></label>
+<label class="field">Adversário<select id="teamB"></select></label>
+<label class="field">Estádio<select id="stadium"></select></label>
+<label class="field">Duração<select id="duration">
+<option value="90">90 segundos</option>
+<option value="120">2 minutos</option>
+<option value="180">3 minutos</option>
+</select></label>
+<label class="field">Dificuldade<select id="difficulty">
+<option>Fácil</option>
+<option selected>Normal</option>
+<option>Difícil</option>
+<option>Profissional</option>
+<option>Lenda</option>
+</select></label>
+<label class="field">Horário<select id="weather">
+<option>Dia</option>
+<option>Noite</option>
+</select></label>
+</div>
+<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+<button class="primary" onclick="startGame()">COMEÇAR PARTIDA</button>
+<button onclick="home()">CANCELAR</button>
+</div>
+</section>
+
+<section id="teams" class="screen hidden">
+<button onclick="home()">← MENU</button>
+<h2>Clubes fictícios</h2>
+<div class="teamlist" id="teamCards"></div>
+</section>
+
+<section id="stadiums" class="screen hidden">
+<button onclick="home()">← MENU</button>
+<h2>Estádios</h2>
+<div id="stadiumCards" class="teamlist"></div>
+</section>
+
+<section id="settings" class="screen hidden">
+<button onclick="home()">← MENU</button>
+<h2>Configurações</h2>
+<div class="formgrid">
+<label class="field">Qualidade gráfica<select id="quality">
+<option>Baixa</option>
+<option selected>Média</option>
+<option>Alta</option>
+</select></label>
+<label class="field">Volume dos efeitos<input id="volume" type="range" min="0" max="100" value="45"></label>
+</div>
+<p class="muted">A qualidade baixa reduz detalhes para melhorar o desempenho. Esta versão melhora a movimentação da IA, a disputa pela bola, os passes e os chutes. O protótipo continua sendo 2D.</p>
+</section>
+
+<section id="gameArea" class="hidden">
+<div class="hud">
+<div>
+<div class="muted" id="names">RUBRO NOVA × ALVINEGRO CITY</div>
+<div class="score" id="score">0 — 0</div>
+</div>
+<div>
+<div class="muted">TEMPO</div>
+<div class="score" id="clock">01:30</div>
+</div>
+<div>
+<div class="muted">POSSE DE BOLA</div>
+<strong id="possession">—</strong>
+</div>
+<div>
+<div class="muted">ENERGIA</div>
+<strong id="energy">100%</strong>
+</div>
+</div>
+<div class="canvasbox"><canvas id="pitch" width="960" height="540"></canvas></div>
+<div class="gamehint">Computador: WASD ou setas para mover • J passe • K chute • L correr • I drible • Q trocar jogador • Espaço desarme. No celular/tablet, use o joystick e os botões.</div>
+<div class="touchpad">
+<div class="stick" id="stick"><div class="nub" id="nub"></div></div>
+<div class="actions">
+<button data-act="pass">PASSE</button>
+<button data-act="shoot">CHUTE</button>
+<button data-act="run">CORRER</button>
+<button data-act="dribble">DRIBLE</button>
+<button data-act="tackle">DESARME</button>
+<button data-act="switch">TROCAR</button>
+</div>
+</div>
+<div class="gamebuttons">
+<button onclick="pauseGame()">PAUSAR</button>
+<button onclick="home()">SAIR DA PARTIDA</button>
+</div>
+</section>
+
+<div class="footer">Ultimate Football 4 • Clubes, escudos e estádios fictícios • Protótipo de navegador</div>
+</div>
